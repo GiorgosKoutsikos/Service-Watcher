@@ -14,6 +14,8 @@ class MonitoredService(Base):
     check_interval_seconds: Mapped[int] = mapped_column(Integer, default=60)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    #Foreign Key που αποθηκεύει το ID του ιδιοκτήτη χρήστη
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    #Αμφίδρομη σχέση που μας δίνει απευθείας πρόσβαση στο αντικείμενο User του ιδιοκτήτη (service.owner)
     owner: Mapped["User"] = relationship(back_populates="services")
     ping_logs: Mapped[list["PingLog"]] = relationship(back_populates="service", cascade="all, delete-orphan")
