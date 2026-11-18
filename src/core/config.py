@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     @property
     def DATABASE_URL(self) -> str:
 
-        """Δημιουργεί τη διεύθυνση σύνδεσης (connection string) του ασύγχρονου SQLAlchemy."""
+        """Δημιουργεί τη διεύθυνση σύνδεσης του ασύγχρονου SQLAlchemy."""
 
         return f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
 
