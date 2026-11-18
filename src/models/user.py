@@ -2,6 +2,7 @@ from sqlalchemy import Boolean, DateTime, String
 from datetime import datetime, timezone
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from src.db.base import Base
+from src.models.service import MonitoredService
 
 class User(Base):
     __tablename__ = "users"

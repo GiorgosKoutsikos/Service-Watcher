@@ -1,0 +1,19 @@
+from sqlalchemy import DateTime, Boolean, Integer, String, Integer, ForeignKey
+from datetime import timezone, datetime
+from sqlalchemy.orm import mapped_column, Mapped, relationship
+from src.db.base import Base
+from src.models.user import User
+
+class MonitoredService(Base):
+    __tablename__ = "monitored_services"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    expected_status_code: Mapped[int] = mapped_column(Integer, default=200)
+    check_interval_seconds: Mapped[int] = mapped_column(Integer, default=60)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    owner: Mapped["User"] = relationship(back_populates="services")
+    ping_logs: Mapped[list["PingLog"]] = relationship(back_populates="service", cascade="all, delete-orphan")
