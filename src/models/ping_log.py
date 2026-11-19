@@ -2,7 +2,11 @@ from sqlalchemy import DateTime, String, Boolean, Integer, ForeignKey, Float
 from datetime import timezone, datetime
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 from src.db.base import Base
-from src.models.service import MonitoredService
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from src.models.service import MonitoredService
 
 class PingLog(Base):
     __tablename__ = "ping_logs"
