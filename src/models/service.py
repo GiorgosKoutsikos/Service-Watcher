@@ -1,8 +1,9 @@
-from sqlalchemy import DateTime, Boolean, Integer, String, Integer, ForeignKey
+from sqlalchemy import DateTime, Boolean, String, Integer, ForeignKey
 from datetime import timezone, datetime
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 from src.db.base import Base
 from src.models.user import User
+from src.models.ping_log import PingLog
 
 class MonitoredService(Base):
     __tablename__ = "monitored_services"
