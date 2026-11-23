@@ -7,17 +7,24 @@ from src.core.config import settings
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Ελέγχει στο login αν ο απλός κωδικός ταιριάζει με τον κρυπτογραφημένο της βάσης."""
     return pwd_context.verify(plain_password, hashed_password)
 
 def get_password_hash(password: str) -> str:
+    """Μετατρέπει τον απλό κωδικό σε μη αναστρέψιμο hash string πριν αποθηκευτεί στη βάση."""
     return pwd_context.hash(password)
 
 def create_access_token(subject: str | Any, expires_delta: timedelta | None = None) -> str:
+    """Δημιουργεί ένα ψηφιακά υπογεγραμμένο JWT token με συγκεκριμένη ημερομηνία λήξης."""
+
+    #Υπολογίζουμε πότε θα λήξει το token
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
+    #Φτιάχνουμε το περιεχόμενο (payload): ώρα λήξης ("exp") και ταυτότητα χρήστη ("sub")
     to_encode = {"exp": expire, "sub": str(subject)}
 
+    #Σφραγίζουμε το token με το secret key και τον αλγόριθμο (π.χ. HS256)
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
