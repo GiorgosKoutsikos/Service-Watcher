@@ -30,11 +30,13 @@ async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: 
     result = await db.execute(select(User).where(User.email == form_data.username))
     user = result.scalar_one_or_none()
 
+    #Ελέγχουμε αν υπάρχει ο χρήστης ΚΑΙ αν ο κωδικός ταιριάζει με το hash της βάσης
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password", headers={"WWW-Authenticate": "Bearer"})
 
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
 
+    #Φτιάχνουμε το JWT token κλειδώνοντας μέσα το ID του χρήστη
     access_token = create_access_token(subject=user.id)
     return Token(access_token=access_token, token_type="bearer")
