@@ -7,6 +7,7 @@ from src.db.session import get_db
 from src.models import User
 from src.schemas.user import UserCreate, UserResponse, Token
 from src.core.security import get_password_hash, verify_password, create_access_token
+from src.api.deps import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -40,3 +41,9 @@ async def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: 
     #Φτιάχνουμε το JWT token κλειδώνοντας μέσα το ID του χρήστη
     access_token = create_access_token(subject=user.id)
     return Token(access_token=access_token, token_type="bearer")
+
+@router.get("/me", response_model=UserResponse)
+async def read_users_me(
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    return current_user
