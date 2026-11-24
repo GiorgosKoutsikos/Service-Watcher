@@ -24,3 +24,10 @@ async def create_service(service_in: ServiceCreate,
     await db.commit()
     await db.refresh(new_service)
     return new_service
+
+@router.get("/", response_model=list[ServiceResponse])
+async def get_all_services(db: Annotated[AsyncSession, Depends(get_db)],
+                           current_user: Annotated[User, Depends(get_current_user)]):
+    result = await db.execute(select(MonitoredService).where(MonitoredService.user_id == current_user.id))
+
+    return result.scalars().all()
