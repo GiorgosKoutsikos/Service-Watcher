@@ -9,6 +9,7 @@ from src.schemas.user import UserCreate, UserResponse, Token
 from src.core.security import get_password_hash, verify_password, create_access_token
 from src.api.deps import get_current_user
 
+# Ομαδοποιεί όλα τα endpoints ταυτοποίησης κάτω από το /auth και τα εμφανίζει στην ενότητα "Authentication" στο /docs
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)

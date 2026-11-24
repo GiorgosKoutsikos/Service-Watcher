@@ -8,6 +8,7 @@ from src.models.service import MonitoredService
 from src.models.user import User
 from src.schemas.service import ServiceCreate, ServiceResponse, ServiceUpdate
 
+#Ομαδοποιεί όλα τα endpoints των υπηρεσιών κάτω από το /services και τα εμφανίζει στην ενότητα "Services" στο /docs
 router = APIRouter(prefix="/services", tags=["Services"])
 
 @router.post("/", response_model=ServiceResponse, status_code=status.HTTP_201_CREATED)
