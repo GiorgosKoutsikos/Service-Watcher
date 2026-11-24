@@ -7,3 +7,19 @@ from src.db.session import get_db
 from src.models.service import MonitoredService
 from src.models.user import User
 from src.schemas.service import ServiceCreate, ServiceResponse, ServiceUpdate
+
+router = APIRouter(prefix="/services", tags=["Services"])
+
+@router.post("/", response_model=ServiceResponse, status_code=status.HTTP_201_CREATED)
+async def create_service(service_in: ServiceCreate,
+                         db: Annotated[AsyncSession, Depends(get_db)],
+                         current_user: Annotated[User, Depends(get_current_user)]):
+
+    new_service = MonitoredService(name = service_in.name,
+                                   url = str(service_in.url),
+                                   expected_status_code = service_in.expected_status_code, check_interval_seconds =service_in.check_interval_seconds, user_id = current_user.id)
+
+    db.add(new_service)
+    await db.commit()
+    await db.refresh(new_service)
+    return new_service
