@@ -70,3 +70,18 @@ async def update_service(service_id: int,
     await db.commit()
     await db.refresh(service)
     return service
+
+@router.delete("/{service_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_service(service_id: int,
+                         db: Annotated[AsyncSession, Depends(get_db)],
+                         current_user: Annotated[User, Depends(get_current_user)]):
+    result = await db.execute(select(MonitoredService).where(MonitoredService.id == service_id, MonitoredService.user_id == current_user.id))
+
+    service = result.scalar_one_or_none()
+
+    if service is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service not found")
+
+    await db.delete(service)
+    await db.commit()
+    return None
