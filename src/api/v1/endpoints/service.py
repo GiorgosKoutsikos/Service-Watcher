@@ -44,3 +44,27 @@ async def get_specific_service(service_id: int,
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service not found")
     else:
         return service
+
+@router.patch("/{service_id}", response_model=ServiceResponse)
+async def update_service(service_id: int,
+                         service_in: ServiceUpdate,
+                         db: Annotated[AsyncSession, Depends(get_db)],
+                         current_user: Annotated[User, Depends(get_current_user)]):
+    result = await db.execute(select(MonitoredService).where(MonitoredService.id == service_id, MonitoredService.user_id == current_user.id))
+
+    service = result.scalar_one_or_none()
+
+    if service is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service not found")
+
+    update_data = service_in.model_dump(exclude_unset=True)
+
+    if "url" in update_data and update_data["url"] is not None:
+        update_data["url"] = str(update_data["url"])
+
+    for field, value in update_data.items():
+        setattr(service, field, value)
+
+    await db.commit()
+    await db.refresh(service)
+    return service
