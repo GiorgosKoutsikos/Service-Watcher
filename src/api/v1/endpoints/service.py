@@ -31,3 +31,16 @@ async def get_all_services(db: Annotated[AsyncSession, Depends(get_db)],
     result = await db.execute(select(MonitoredService).where(MonitoredService.user_id == current_user.id))
 
     return result.scalars().all()
+
+@router.get("/{service_id}", response_model=ServiceResponse)
+async def get_specific_service(service_id: int,
+                               db: Annotated[AsyncSession, Depends(get_db)],
+                               current_user: Annotated[User, Depends(get_current_user)]):
+    result = await db.execute(select(MonitoredService).where(MonitoredService.id == service_id, MonitoredService.user_id == current_user.id))
+
+    service = result.scalar_one_or_none()
+
+    if service is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service not found")
+    else:
+        return service
