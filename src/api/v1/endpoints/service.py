@@ -57,14 +57,19 @@ async def update_service(service_id: int,
     if service is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service not found")
 
+    #Κρατάμε σε dictionary ΜΟΝΟ τα πεδία που έστειλε πραγματικά ο χρήστης (αγνοούμε όσα δεν στάλθηκαν)
     update_data = service_in.model_dump(exclude_unset=True)
 
     if "url" in update_data and update_data["url"] is not None:
         update_data["url"] = str(update_data["url"])
 
+    #Βάζει τις νέες τιμές πάνω στα αντίστοιχα πεδία της υπηρεσίας(π.χ. service.name = ...)
     for field, value in update_data.items():
         setattr(service, field, value)
 
     await db.commit()
     await db.refresh(service)
     return service
+
+@router.delete("/{service_id}", response_model=ServiceResponse)
+async def
