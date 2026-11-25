@@ -44,3 +44,27 @@ async def check_single_service(service: MonitoredService, client: httpx.AsyncCli
             error_message = str(exc),
             service_id = service.id
         )
+
+async def run_monitoring_cycle() -> None:
+
+    #Ανοίγουμε σύνδεση με τη βάση δεδομένων για αυτόν τον κύκλο ελέγχων
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(MonitoredService).where(MonitoredService.is_active == True))
+
+        #Βγάζουμε τις υπηρεσίες από το αποτέλεσμα της βάσης και τις βάζουμε σε μια λίστα
+        services = result.scalars().all()
+
+        if not services:
+            return
+
+        #Ανοίγουμε έναν κοινό HTTP client με όριο αναμονής 10 δευτερόλεπτα
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            tasks = [check_single_service(service, client) for service in services]
+
+            #Ξεκινάμε όλους τους ελέγχους ταυτόχρονα και περιμένουμε να τελειώσουν όλοι
+            ping_logs = await asyncio.gather(*tasks)
+
+        db.add_all(ping_logs)
+        await db.commit()
+
+        logger.info(f"Checked {len(ping_logs)} services.")
