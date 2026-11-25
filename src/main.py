@@ -4,9 +4,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.config import settings
 from src.db.session import get_db
 from src.api.v1.endpoints import auth
+from src.api.v1.endpoints import services
 
 app = FastAPI(title=settings.PROJECT_NAME, version="0.1.0")
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(services.router, prefix="/api/v1")
 
 @app.get("/health", tags=["System"])
 async def health_check(db: AsyncSession = Depends(get_db)):
