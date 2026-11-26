@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import Depends, HTTPException, status, APIRouter
+from fastapi import Depends, HTTPException, status, APIRouter, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.api.deps import get_current_user
@@ -7,6 +7,8 @@ from src.db.session import get_db
 from src.models.service import MonitoredService
 from src.models.user import User
 from src.schemas.service import ServiceCreate, ServiceResponse, ServiceUpdate
+from src.schemas.ping_log import PingLogResponse
+from src.models.ping_log import PingLog
 
 #Ομαδοποιεί όλα τα endpoints των υπηρεσιών κάτω από το /services και τα εμφανίζει στην ενότητα "Services" στο /docs
 router = APIRouter(prefix="/services", tags=["Services"])
@@ -85,3 +87,21 @@ async def delete_service(service_id: int,
     await db.delete(service)
     await db.commit()
     return None
+
+@router.get("/{service_id}/logs", response_model=list[PingLogResponse])
+async def get_service_log(service_id: int,
+                          db: Annotated[AsyncSession, Depends(get_db)],
+                          current_user: Annotated[User, Depends(get_current_user)],
+                          limit: int = Query(default=50, ge=1, le=200)):
+    result = await db.execute(select(MonitoredService).where(MonitoredService.id == service_id, MonitoredService.user_id == current_user.id))
+
+    service = result.scalar_one_or_none()
+
+    if service is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Service not found")
+
+    log = await db.execute(select(PingLog).where(PingLog.service_id == service_id).order_by(PingLog.checked_at.desc()).limit(limit))
+
+    logs = log.scalars().all()
+
+    return logs
