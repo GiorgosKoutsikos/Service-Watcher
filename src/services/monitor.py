@@ -68,3 +68,12 @@ async def run_monitoring_cycle() -> None:
         await db.commit()
 
         logger.info(f"Checked {len(ping_logs)} services.")
+
+async def start_monitoring(interval_seconds: int = 15) -> None:
+    while True:
+        try:
+            await run_monitoring_cycle()
+        except Exception as exc:
+            logger.error(f"Monitoring cycle failed: {exc}")
+
+        await asyncio.sleep(interval_seconds)
