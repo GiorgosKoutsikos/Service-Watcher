@@ -1,12 +1,27 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from contextlib import asynccontextmanager
+import asyncio
 from src.core.config import settings
 from src.db.session import get_db
 from src.api.v1.endpoints import auth
 from src.api.v1.endpoints import services
+from src.services.monitor import start_monitoring
 
-app = FastAPI(title=settings.PROJECT_NAME, version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    monitor = asyncio.create_task(start_monitoring())
+
+    yield
+
+    monitor.cancel()
+    try:
+        await monitor
+    except asyncio.CancelledError:
+        pass
+
+app = FastAPI(title=settings.PROJECT_NAME, version="0.1.0", lifespan=lifespan)
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(services.router, prefix="/api/v1")
 
