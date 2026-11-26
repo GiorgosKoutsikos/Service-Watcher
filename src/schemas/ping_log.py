@@ -10,3 +10,6 @@ class PingLogResponse(BaseModel):
     checked_at: datetime
     service_id: int
     model_config = ConfigDict(from_attributes=True)
+
+class ServiceStatsResponse(BaseModel):
+    service_id: int
