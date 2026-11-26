@@ -9,16 +9,21 @@ from src.api.v1.endpoints import auth
 from src.api.v1.endpoints import services
 from src.services.monitor import start_monitoring
 
+#Διαχειριστής κύκλου ζωής (Startup & Shutdown) της εφαρμογής
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     monitor = asyncio.create_task(start_monitoring())
 
+    #Ο server μένει ανοιχτός και δέχεται κανονικά αιτήματα από χρήστες
     yield
 
+    #Shutdown: Στέλνουμε σήμα τερματισμού στον background monitor όταν κλείνει ο server
     monitor.cancel()
     try:
+        #Περιμένουμε να ολοκληρώσει τον τερματισμό του
         await monitor
     except asyncio.CancelledError:
+        #Αγνοούμε το αναμενόμενο σφάλμα ακύρωσης για να κλείσει ο server χωρίς tracebacks
         pass
 
 app = FastAPI(title=settings.PROJECT_NAME, version="0.1.0", lifespan=lifespan)
