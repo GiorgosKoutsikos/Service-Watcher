@@ -4,9 +4,9 @@ import { Activity, LogOut, Plus, Trash2, Globe } from 'lucide-react';
 import { apiRequest } from '../api';
 
 export default function Dashboard({ onLogout }) {
-  // Λίστα των services που έρχονται από το backend
+  //Λίστα των services που έρχονται από το backend
   const [services, setServices] = useState([]);
-  // Πεδία φόρμας για προσθήκη νέου service
+  //Πεδία φόρμας για προσθήκη νέου service
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
@@ -48,6 +48,18 @@ export default function Dashboard({ onLogout }) {
       setUrl('');
     } catch (err) {
       //Αν αποτύχει (π.χ. άκυρο URL), εμφανίζει το μήνυμα λάθους
+      setError(err.message);
+    }
+  }
+
+  async function handleDeleteService(id) {
+    try {
+      await apiRequest(`/services/${id}`, {
+        method: 'DELETE',
+      });
+      //Φιλτράρει τη λίστα κρατώντας όλα τα sites ΕΚΤΟΣ από αυτό που διαγράψαμε, και ανανεώνει την οθόνη
+      setServices(services.filter((s) => s.id !== id));
+    } catch (err) {
       setError(err.message);
     }
   }
