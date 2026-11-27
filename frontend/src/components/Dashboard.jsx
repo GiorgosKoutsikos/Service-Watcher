@@ -36,15 +36,18 @@ export default function Dashboard({ onLogout }) {
     setError('');
 
     try {
+      //Στέλνει το όνομα και το URL στον server (POST) και παίρνει πίσω το νέο site (με το ID του)
       const newService = await apiRequest('/services/', {
         method: 'POST',
         body: JSON.stringify({ name, url }),
       });
 
+      //Κρατάει τα παλιά sites (...services) και προσθέτει το καινούργιο (newService) στο τέλος της λίστας
       setServices([...services, newService]);
       setName('');
       setUrl('');
     } catch (err) {
+      //Αν αποτύχει (π.χ. άκυρο URL), εμφανίζει το μήνυμα λάθους
       setError(err.message);
     }
   }
