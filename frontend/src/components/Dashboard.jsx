@@ -26,4 +26,8 @@ export default function Dashboard({ onLogout }) {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    fetchServices();
+  }, []);
 }
