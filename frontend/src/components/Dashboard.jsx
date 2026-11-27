@@ -63,4 +63,105 @@ export default function Dashboard({ onLogout }) {
       setError(err.message);
     }
   }
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
+      <div className="max-w-4xl mx-auto space-y-8">
+        {/* Top Bar */}
+        <header className="flex items-center justify-between bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+          <div className="flex items-center gap-3">
+            <Activity className="w-7 h-7 text-emerald-400" />
+            <h1 className="text-xl font-bold">Service Watcher</h1>
+          </div>
+          <button
+            onClick={onLogout}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium transition cursor-pointer"
+          >
+            Logout
+          </button>
+        </header>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/50 text-red-400 text-sm">
+            {error}
+          </div>
+        )}
+
+        {/* Φόρμα προσθήκης νέου Service */}
+        <form
+          onSubmit={handleAddService}
+          className="bg-slate-900 border border-slate-800 p-6 rounded-2xl grid grid-cols-1 md:grid-cols-3 gap-4"
+        >
+          <input
+            type="text"
+            required
+            placeholder="Service Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none"
+          />
+          <input
+            type="url"
+            required
+            placeholder="https://example.com"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Add Monitor
+          </button>
+        </form>
+
+        {/* Λίστα Monitored Services */}
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold text-slate-300">
+            Monitored Services ({services.length})
+          </h2>
+
+          {loading ? (
+            <p className="text-slate-400">Loading services...</p>
+          ) : services.length === 0 ? (
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-8 text-center text-slate-400">
+              You aren't tracking any URLs yet.
+            </div>
+          ) : (
+            services.map((service) => (
+              <div
+                key={service.id}
+                className="flex items-center justify-between bg-slate-900 border border-slate-800 p-5 rounded-2xl"
+              >
+                <div className="flex items-center gap-4">
+                  <Globe className="w-6 h-6 text-emerald-400" />
+                  <div>
+                    <h3 className="font-semibold">{service.name}</h3>
+                    <a
+                      href={service.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm text-slate-400 hover:text-emerald-400"
+                    >
+                      {service.url}
+                    </a>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleDeleteService(service.id)}
+                  title="Delete"
+                  className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                >
+                  <Trash2 className="w-5 h-5" />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
