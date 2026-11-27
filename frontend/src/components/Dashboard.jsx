@@ -26,8 +26,26 @@ export default function Dashboard({ onLogout }) {
       setLoading(false);
     }
   }
-
+  //Τρέχει μία φορά μόλις ανοίξει το Dashboard
   useEffect(() => {
     fetchServices();
   }, []);
+
+  async function handleAddService(e) {
+    e.preventDefault();
+    setError('');
+
+    try {
+      const newService = await apiRequest('/services/', {
+        method: 'POST',
+        body: JSON.stringify({ name, url }),
+      });
+
+      setServices([...services, newService]);
+      setName('');
+      setUrl('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 }
