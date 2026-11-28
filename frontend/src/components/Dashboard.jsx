@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 //Εικονίδια που θα εμφανίζονται στα κουμπιά και τις κάρτες
-import { Activity, LogOut, Plus, Trash2, Globe } from 'lucide-react';
+import { Activity, LogOut, Plus, Trash2 } from 'lucide-react';
 import { apiRequest } from '../api';
 
 export default function Dashboard({ onLogout }) {
@@ -148,34 +148,79 @@ export default function Dashboard({ onLogout }) {
               You aren't tracking any URLs yet.
             </div>
           ) : (
-            services.map((service) => (
-              <div
-                key={service.id}
-                className="flex items-center justify-between bg-slate-900 border border-slate-800 p-5 rounded-2xl"
-              >
-                <div className="flex items-center gap-4">
-                  <Globe className="w-6 h-6 text-emerald-400" />
-                  <div>
-                    <h3 className="font-semibold">{service.name}</h3>
-                    <a
-                      href={service.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sm text-slate-400 hover:text-emerald-400"
+            services.map((service) => {
+              //Ελέγχει αν υπάρχει έστω και ένας έλεγχος στη βάση γι' αυτό το site.
+              const hasLog = Boolean(service.latestLog);
+              //Δείχνει αν το site είναι ζωντανό στον τελευταίο έλεγχο.
+              const isUp = service.latestLog?.is_up;
+
+              return (
+                <div
+                  key={service.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-5 rounded-2xl"
+                >
+                  {/* Status κουκκίδα + Όνομα & URL */}
+                  <div className="flex items-center gap-4">
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full shrink-0 ${
+                        !hasLog
+                          ? 'bg-slate-600'
+                          : isUp
+                            ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]'
+                            : 'bg-red-500 shadow-[0_0_10px_#ef4444]'
+                      }`}
+                    />
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <h3 className="font-semibold">{service.name}</h3>
+                        <span
+                          className={`text-sm font-bold px-2 py-0.5 rounded-md ${
+                            !hasLog
+                              ? 'bg-slate-800 text-slate-400'
+                              : isUp
+                                ? 'bg-emerald-500/10 text-emerald-400'
+                                : 'bg-red-500/10 text-red-400'
+                          }`}
+                        >
+                          {!hasLog ? 'PENDING' : isUp ? 'UP' : 'DOWN'}
+                        </span>
+                      </div>
+                      <a
+                        href={service.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm text-slate-400 hover:text-emerald-400"
+                      >
+                        {service.url}
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Response time (ms), Uptime % και Delete */}
+                  <div className="flex items-center justify-between sm:justify-end gap-6">
+                    <div className="text-right text-sm">
+                      <p className="font-mono text-lime-200">
+                        {/* Χρόνος απόκρισης στρογγυλοποιημένος σε ms (ή '- ms' αν δεν υπάρχει μέτρηση) */}
+                        {service.latestLog?.response_time_ms != null
+                          ? `${Math.round(service.latestLog.response_time_ms)} ms`
+                          : '- ms'}
+                      </p>
+                      <p className="text-sm text-slate-400">
+                        {/* Συνολικό ποσοστό uptime (αν δεν υπάρχουν ακόμα στατιστικά, δείχνει 0%) */}
+                        Uptime: {service.stats?.uptime_percentage ?? 0}%
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteService(service.id)}
+                      title="Delete"
+                      className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
                     >
-                      {service.url}
-                    </a>
+                      <Trash2 className="w-5 h-5" />
+                    </button>
                   </div>
                 </div>
-                <button
-                  onClick={() => handleDeleteService(service.id)}
-                  title="Delete"
-                  className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
-                >
-                  <Trash2 className="w-5 h-5" />
-                </button>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
