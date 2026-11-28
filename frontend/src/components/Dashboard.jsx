@@ -41,6 +41,11 @@ export default function Dashboard({ onLogout }) {
   //Τρέχει μία φορά μόλις ανοίξει το Dashboard
   useEffect(() => {
     fetchServices();
+
+    //Βάζει χρονόμετρο να ανανεώνει αυτόματα τα δεδομένα κάθε 10 δευτερόλεπτα
+    const interval = setInterval(fetchServices, 10000);
+    //Σταματάει το χρονόμετρο όταν φύγουμε από τη σελίδα
+    return () => clearInterval(interval);
   }, []);
 
   async function handleAddService(e) {
