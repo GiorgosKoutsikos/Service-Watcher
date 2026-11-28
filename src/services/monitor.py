@@ -57,6 +57,10 @@ async def run_monitoring_cycle() -> None:
         if not services:
             return
 
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+
         #Ανοίγουμε έναν κοινό HTTP client με όριο αναμονής 10 δευτερόλεπτα
         async with httpx.AsyncClient(timeout=10.0, headers=headers) as client:
             tasks = [check_single_service(service, client) for service in services]
