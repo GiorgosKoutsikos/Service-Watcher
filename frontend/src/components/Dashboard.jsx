@@ -16,10 +16,22 @@ export default function Dashboard({ onLogout }) {
     try {
       setError('');
       //Ζητάει από τον server τα αποθηκευμένα sites και τα βάζει στο data
-      const data = await apiRequest('/services/');
+      const servicesList = await apiRequest('/services/');
+
+      const enrichedServices = await Promise.all(
+        servicesList.map(async (service) => {
+          const [stats, logs] = await Promise.all([
+            //Ζητάει στατιστικά και τον πιο πρόσφατο έλεγχο
+            apiRequest(`/services/${service.id}/stats`),
+            apiRequest(`/services/${service.id}/logs?limit=1`),
+          ]);
+          //Kολλάει πάνω δύο καινούργια πεδία
+          return { ...service, stats, latestLog: logs[0] || null };
+        }),
+      );
+
       //Αποθηκεύει τη νέα λίστα στη μνήμη και δίνει εντολή στη React να ανανεώσει την οθόνη
-      setServices(data);
-      setServices(data);
+      setServices(enrichedServices);
     } catch (err) {
       setError(err.message);
     } finally {
