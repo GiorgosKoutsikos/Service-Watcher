@@ -14,7 +14,7 @@ class PingLogResponse(BaseModel):
 class ServiceStatsResponse(BaseModel):
     service_id: int
     total_checks: int
-    succesful_checks: int
+    successful_checks: int
     uptime_percentage: float
     avg_response_time_ms: float | None
     min_response_time_ms: float | None
