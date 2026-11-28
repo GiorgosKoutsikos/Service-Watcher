@@ -58,7 +58,7 @@ async def run_monitoring_cycle() -> None:
             return
 
         #Ανοίγουμε έναν κοινό HTTP client με όριο αναμονής 10 δευτερόλεπτα
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=10.0, headers=headers) as client:
             tasks = [check_single_service(service, client) for service in services]
 
             #Ξεκινάμε όλους τους ελέγχους ταυτόχρονα και περιμένουμε να τελειώσουν όλοι
