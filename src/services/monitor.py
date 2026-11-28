@@ -57,6 +57,7 @@ async def run_monitoring_cycle() -> None:
         if not services:
             return
 
+        #Μεταμφιέζουμε τον worker σε κανονικό Chrome browser για να μην τον μπλοκάρουν τα sites ως bot
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
