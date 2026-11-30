@@ -253,6 +253,12 @@ export default function Dashboard({ onLogout }) {
                     >
                       <Trash2 className="w-5 h-5" />
                     </button>
+                    <button
+                      onClick={() => openServiceLogs(service)}
+                      className="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 transition cursor-pointer"
+                    >
+                      Logs
+                    </button>
                   </div>
                 </div>
               );
@@ -260,6 +266,114 @@ export default function Dashboard({ onLogout }) {
           )}
         </div>
       </div>
+      {/* Ping Logs Modal */}
+      {/* Σκούρο φόντο: αν πατήσεις έξω από το κουτί, κλείνει το modal ( (&&) onClick={() => setSelectedService(null)}) */}
+      {selectedService && (
+        <div
+          onClick={() => setSelectedService(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()} //StopPropagation() εμποδίζει το κλικ να περάσει πίσω στο μαύρο φόντο
+            className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">
+                  {selectedService.name}
+                </h2>
+                <p className="text-xs text-slate-400">{selectedService.url}</p>
+              </div>
+              <button
+                onClick={() => setSelectedService(null)}
+                className="text-slate-400 hover:text-white px-2.5 py-1 rounded-lg hover:bg-slate-800 transition text-sm"
+              >
+                ✕
+              </button>
+            </div>
+            {/* Modal Body */}
+            <div className="py-6 space-y-5">
+              {/* Διαλογέας 3 καταστάσεων: 1) Φορτώνει -> 2) Άδειο ιστορικό -> 3) Εμφάνιση μπαρών & λίστας */}
+              {logsLoading ? (
+                <p>Loading ping history...</p>
+              ) : serviceLogs.length === 0 ? (
+                <p className="text-center text-slate-400 py-8">
+                  No ping logs recorded yet.
+                </p>
+              ) : (
+                <>
+                  {/* Visual Uptime Bars (τελευταίοι 25 έλεγχοι) */}
+                  <div>
+                    <div className="flex justify-between text-sm text-slate-400 mb-2 ">
+                      <span>Recent Checks (oldest → newest)</span>
+                      <span>Last {serviceLogs.length} pings</span>
+                    </div>
+                    <div className="flex items-center gap-1 h-8">
+                      {/* Αντιγράφουμε και αντιστρέφουμε τη λίστα ώστε οι μπάρες να πάνε από τον παλαιότερο έλεγχο στον νεότερο */}
+                      {[...serviceLogs].reverse().map((log) => (
+                        <div
+                          key={log.id}
+                          //Tooltip (title) που φαίνεται όταν περνάς το ποντίκι πάνω από κάθε μπάρα
+                          title={`${new Date(log.checked_at).toLocaleTimeString()} - ${log.is_up ? `UP (${log.response_time_ms} ms)` : log.error_message || 'DOWN'}`}
+                          //Πράσινη μπάρα αν είναι UP, κόκκινη αν είναι DOWN
+                          className={`flex-1 h-full rounded-sm transition-transform hover:scale-y-110 ${log.is_up ? 'bg-emerald-400' : 'bg-red-500'}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Λίστα Logs */}
+                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-800/80 border border-slate-800 rounded-xl">
+                    {serviceLogs.map((log) => (
+                      <div
+                        key={log.id}
+                        className="flex items-center justify-between gap-4 px-4 py-3 text-sm bg-slate-950/40"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${
+                              log.is_up
+                                ? 'bg-emerald-500/10 text-emerald-400'
+                                : 'bg-red-500/10 text-red-400'
+                            }`}
+                          >
+                            {log.is_up ? 'UP' : 'DOWN'}
+                          </span>
+
+                          {/* HTTP Status Code (π.χ. 200, 404) ή 'ERR' αν δεν υπήρξε απάντηση */}
+                          <span className="text-slate-300 font-mono text-sm shrink-0">
+                            {log.status_code ?? 'ERR'}
+                          </span>
+
+                          {/* Εμφανίζει το μήνυμα σφάλματος μόνο αν υπάρχει */}
+                          {log.error_message && (
+                            <span className="text-red-400 text-sm truncate">
+                              {log.error_message}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-4 shrink-0 text-xs">
+                          <span className="text-amber-300 font-mono">
+                            {log.response_time_ms != null
+                              ? `${log.response_time_ms} ms`
+                              : '-'}
+                          </span>
+                          {/* Μετατρέπει την ώρα της βάσης σε κανονική τοπική ώρα */}
+                          <span className="text-slate-500">
+                            {new Date(log.checked_at).toLocaleTimeString()}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
