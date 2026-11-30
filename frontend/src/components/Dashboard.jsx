@@ -24,11 +24,29 @@ export default function Dashboard({ onLogout }) {
       setServiceLogs(data);
     } catch (err) {
       console.error('Failed to fetch logs:', err);
-      setServiceLogs([]);
+      setServiceLogs([]); //Αδειάζει τη λίστα
     } finally {
       setLogsLoading(false);
     }
   };
+  //Αυτόματη ανανέωση των logs κάθε 15 δευτερόλεπτα όσο είναι ανοιχτό το παράθυρο ενός site
+  useEffect(() => {
+    if (!selectedService) return;
+
+    //Επαναλαμβανόμενος έλεγχος κάθε 15 δευτερόλεπτα
+    const interval = setInterval(async () => {
+      try {
+        const data = await apiRequest(
+          `/services/${selectedService.id}/logs?limit=25`,
+        );
+        setServiceLogs(data);
+      } catch (err) {
+        console.error(err);
+      }
+    }, 15000);
+    //Σταματάμε το χρονόμετρο
+    return () => clearInterval(interval);
+  }, [selectedService]);
 
   async function fetchServices() {
     try {
