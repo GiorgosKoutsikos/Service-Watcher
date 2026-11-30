@@ -11,6 +11,10 @@ export default function Dashboard({ onLogout }) {
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  //States για το παράθυρο λεπτομερειών
+  const [selectedService, setSelectedService] = useState(null); // Ποιο site πάτησε ο χρήστης
+  const [serviceLogs, setServiceLogs] = useState([]); //Το ιστορικό ελέγχων (PingLogs) του επιλεγμένου site
+  const [logsLoading, setLogsLoading] = useState(false); //Δείχνει αν φορτώνουν ακόμα τα logs του ιστορικού
 
   async function fetchServices() {
     try {
