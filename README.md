@@ -14,7 +14,7 @@ A self-hosted, full-stack uptime monitoring application built with **FastAPI**, 
 
 ### Ping Logs & Uptime History
 
-![Ping Logs Modal](./docs/logs-modal.png)
+![Ping Logs Modal](./docs/up-logs.png)
 
 ### Error Diagnostics (`DOWN` State)
 
