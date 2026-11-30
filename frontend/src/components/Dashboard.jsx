@@ -12,9 +12,23 @@ export default function Dashboard({ onLogout }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   //States για το παράθυρο λεπτομερειών
-  const [selectedService, setSelectedService] = useState(null); // Ποιο site πάτησε ο χρήστης
+  const [selectedService, setSelectedService] = useState(null); //Ποιο site πάτησε ο χρήστης
   const [serviceLogs, setServiceLogs] = useState([]); //Το ιστορικό ελέγχων (PingLogs) του επιλεγμένου site
   const [logsLoading, setLogsLoading] = useState(false); //Δείχνει αν φορτώνουν ακόμα τα logs του ιστορικού
+
+  const openServiceLogs = async (service) => {
+    setSelectedService(service); //Αποθηκεύει το site
+    setLogsLoading(true); //Ανοίγει το μήνυμα φόρτωσης
+    try {
+      const data = await apiRequest(`/services/${service.id}/logs?limit=25`);
+      setServiceLogs(data);
+    } catch (err) {
+      console.error('Failed to fetch logs:', err);
+      setServiceLogs([]);
+    } finally {
+      setLogsLoading(false);
+    }
+  };
 
   async function fetchServices() {
     try {
